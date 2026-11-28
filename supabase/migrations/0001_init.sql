@@ -107,6 +107,16 @@ create trigger profiles_protect_last_admin
   before update on public.profiles
   for each row execute function public.protect_last_admin();
 
+-- ──────────────────── Table privileges ──────────────────────
+-- Newer Supabase projects don't grant table access automatically,
+-- so grant exactly what the app needs. Row Level Security below
+-- still decides which rows each person may touch.
+grant usage on schema public to authenticated, service_role;
+grant select on public.profiles to authenticated;
+grant select, insert, delete on public.transactions to authenticated;
+grant all on public.profiles, public.transactions to service_role;
+grant execute on function public.is_admin(), public.is_active_member() to authenticated;
+
 -- ─────────────────── Row Level Security ─────────────────────
 alter table public.profiles enable row level security;
 alter table public.transactions enable row level security;
