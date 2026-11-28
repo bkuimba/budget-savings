@@ -12,10 +12,8 @@ export const getCurrentProfile = cache(async (): Promise<Profile> => {
   if (!user) redirect("/login");
 
   const { data } = await supabase.from("profiles").select("*").eq("id", user.id).single();
-  if (!data || !data.active) {
-    await supabase.auth.signOut();
-    redirect("/login?deactivated=1");
-  }
+  // No profile row or deactivated → the proxy signs them out on this URL.
+  if (!data || !data.active) redirect("/login?deactivated=1");
   return data as Profile;
 });
 

@@ -37,6 +37,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
   if (user && isLogin) {
+    // Signed in but has no active profile (deactivated, or account not set up):
+    // clear the session here, where cookies can be written, and show the login page.
+    if (request.nextUrl.searchParams.has("deactivated")) {
+      await supabase.auth.signOut();
+      return response;
+    }
     const url = request.nextUrl.clone();
     url.pathname = "/";
     return NextResponse.redirect(url);

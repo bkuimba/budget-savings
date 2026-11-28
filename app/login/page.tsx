@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { PiggyBank } from "lucide-react";
+import { Suspense } from "react";
 import { LoginForm } from "./login-form";
+import { LoginNotice } from "./notice";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -20,6 +22,9 @@ export default function LoginPage() {
         </div>
 
         <div className="rounded-3xl border border-line bg-white/90 p-6 shadow-xl shadow-slate-900/5 backdrop-blur sm:p-7">
+          <Suspense>
+            <LoginNotice />
+          </Suspense>
           <LoginForm />
         </div>
 
