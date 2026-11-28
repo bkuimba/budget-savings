@@ -40,8 +40,18 @@ npm run dev                   # http://localhost:3000
 3. Add the environment variables from `.env.example` with your real values.
 4. **Deploy.** Share the URL with your siblings and create their accounts on the Members page.
 
-> Free Supabase projects pause after ~7 days with no visits. If the app stops loading,
-> open the Supabase dashboard and click **Restore** — no data is lost.
+## 4. Keep Supabase awake (free)
+Free Supabase projects pause after 7 days with no activity. `.github/workflows/keep-alive.yml`
+runs a tiny read-only query every 3 days so that never happens. To switch it on, add two
+secrets in GitHub → repo **Settings → Secrets and variables → Actions → New repository secret**:
+- `SUPABASE_URL` — same value as `NEXT_PUBLIC_SUPABASE_URL`
+- `SUPABASE_SECRET_KEY` — same value as in Vercel
+
+Then **Actions → Keep Supabase awake → Run workflow** to test it.
+
+> If the project ever does pause, open the Supabase dashboard and click **Restore** — no data is lost.
+> In a public repo, GitHub disables scheduled jobs after 60 days without commits (it emails you;
+> re-enable with one click on the Actions tab).
 
 ## Local database for development
 With Docker running: `npx supabase start` (applies the migration), then put the printed
