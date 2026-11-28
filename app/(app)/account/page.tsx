@@ -2,14 +2,14 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getCurrentProfile } from "@/lib/data";
 import { Avatar, Badge, Card, CardHeader, PageHeader, Skeleton } from "@/components/ui";
-import { NameForm, PasswordForm } from "./forms";
+import { EmailForm, NameForm, PasswordForm } from "./forms";
 
 export const metadata: Metadata = { title: "Account" };
 
 export default function AccountPage() {
   return (
     <div className="animate-fade-up">
-      <PageHeader title="Account" subtitle="Your name and password." />
+      <PageHeader title="Account" subtitle="Your name, email and password." />
       <Suspense fallback={<Skeleton className="h-96 max-w-xl rounded-2xl" />}>
         <Account />
       </Suspense>
@@ -34,6 +34,13 @@ async function Account() {
         <CardHeader title="Display name" subtitle="How your name appears to the family." />
         <div className="px-5 pb-5 sm:px-6 sm:pb-6">
           <NameForm defaultName={me.full_name} />
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader title="Email address" subtitle={`You sign in with ${me.email}.`} />
+        <div className="px-5 pb-5 sm:px-6 sm:pb-6">
+          <EmailForm currentEmail={me.email} />
         </div>
       </Card>
 

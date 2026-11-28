@@ -1,8 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 /** Supabase client acting as the signed-in user (respects Row Level Security). */
 export async function createClient() {
+  // Supabase auth checks the clock (session expiry), so always run at request time.
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient(
