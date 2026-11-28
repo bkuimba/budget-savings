@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { Profile, Transaction } from "@/lib/types";
+import type { AuditEntry, Profile, Transaction } from "@/lib/types";
 
 /** The signed-in member's profile. Redirects to /login if signed out or deactivated. */
 export const getCurrentProfile = cache(async (): Promise<Profile> => {
@@ -31,6 +31,16 @@ export const getTransactions = cache(async (): Promise<Transaction[]> => {
     .order("occurred_on", { ascending: false })
     .order("created_at", { ascending: false });
   return (data ?? []).map((t) => ({ ...t, amount: Number(t.amount) })) as Transaction[];
+});
+
+export const getAuditLog = cache(async (limit = 300): Promise<AuditEntry[]> => {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("audit_log")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  return (data ?? []) as AuditEntry[];
 });
 
 export function summarize(transactions: Transaction[], profiles: Profile[]) {

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { LayoutGrid, ListOrdered, Users, UserCircle, PiggyBank, LogOut } from "lucide-react";
+import { LayoutGrid, ListOrdered, Users, UserCircle, PiggyBank, LogOut, ScrollText } from "lucide-react";
 import { signOut } from "@/lib/actions/auth";
 import { cn } from "@/components/ui";
 
@@ -11,6 +11,7 @@ const items = [
   { href: "/", label: "Overview", icon: LayoutGrid },
   { href: "/activity", label: "Activity", icon: ListOrdered },
   { href: "/members", label: "Members", icon: Users },
+  { href: "/audit", label: "Audit log", icon: ScrollText },
   { href: "/account", label: "Account", icon: UserCircle },
 ] as const;
 
@@ -72,7 +73,7 @@ export function AppNav({ userSlot }: { userSlot: ReactNode }) {
       </header>
 
       {/* Mobile bottom tabs */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         {items.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}

@@ -19,3 +19,12 @@ export type Transaction = {
 };
 
 export type ActionState = { error?: string; success?: string } | undefined;
+
+export type AuditEntry = {
+  id: number;
+  actor_id: string | null;
+  action: string;
+  target_id: string | null;
+  details: Record<string, unknown>;
+  created_at: string;
+};

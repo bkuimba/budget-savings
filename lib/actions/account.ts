@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { audit } from "@/lib/audit";
 import type { ActionState } from "@/lib/types";
 
 export async function updateName(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -16,8 +17,11 @@ export async function updateName(_prev: ActionState, formData: FormData): Promis
   } = await supabase.auth.getUser();
   if (!user) return { error: "You're signed out." };
 
+  const { data: before } = await supabase.from("profiles").select("full_name").eq("id", user.id).single();
+  if (before?.full_name === fullName) return { success: "Name unchanged." };
   const { error } = await supabase.from("profiles").update({ full_name: fullName }).eq("id", user.id);
   if (error) return { error: error.message };
+  await audit(user.id, "account.name_changed", { details: { from: before?.full_name, to: fullName } });
   revalidatePath("/", "layout");
   return { success: "Name updated." };
 }
@@ -29,8 +33,9 @@ export async function updatePassword(_prev: ActionState, formData: FormData): Pr
   if (password !== confirm) return { error: "Passwords don't match." };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.updateUser({ password });
+  const { data, error } = await supabase.auth.updateUser({ password });
   if (error) return { error: error.message };
+  await audit(data.user.id, "account.password_changed");
   return { success: "Password changed." };
 }
 
@@ -67,6 +72,7 @@ export async function updateEmail(_prev: ActionState, formData: FormData): Promi
     return { error: /already|exists|registered/i.test(error.message) ? "Another account already uses that email." : error.message };
   }
   await admin.from("profiles").update({ email }).eq("id", user.id);
+  await audit(user.id, "account.email_changed", { details: { from: user.email, to: email } });
 
   revalidatePath("/", "layout");
   return { success: `Email changed. Sign in with ${email} from now on.` };

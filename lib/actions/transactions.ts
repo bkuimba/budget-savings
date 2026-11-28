@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/actions/guard";
+import { audit } from "@/lib/audit";
 import type { ActionState } from "@/lib/types";
 
 function parseAmount(raw: FormDataEntryValue | null) {
@@ -25,25 +26,60 @@ export async function addTransaction(_prev: ActionState, formData: FormData): Pr
   if (kind === "withdrawal" && !note) return { error: "Say where the money went." };
 
   const supabase = await createClient();
-  const { error } = await supabase.from("transactions").insert({
-    kind,
-    amount,
-    member_id: kind === "contribution" ? memberId : null,
-    note,
-    occurred_on: occurredOn,
-    created_by: adminId,
-  });
+  const { data: row, error } = await supabase
+    .from("transactions")
+    .insert({
+      kind,
+      amount,
+      member_id: kind === "contribution" ? memberId : null,
+      note,
+      occurred_on: occurredOn,
+      created_by: adminId,
+    })
+    .select()
+    .single();
   if (error) return { error: error.message };
+
+  await audit(adminId, "transaction.added", {
+    targetId: row.member_id,
+    details: await snapshot(row),
+  });
 
   revalidatePath("/", "layout");
   return { success: kind === "contribution" ? "Contribution recorded." : "Withdrawal recorded." };
 }
 
 export async function deleteTransaction(id: string): Promise<ActionState> {
-  if (!(await requireAdmin())) return { error: "Only admins can delete transactions." };
+  const adminId = await requireAdmin();
+  if (!adminId) return { error: "Only admins can delete transactions." };
   const supabase = await createClient();
-  const { error } = await supabase.from("transactions").delete().eq("id", id);
+  const { data: rows, error } = await supabase.from("transactions").delete().eq("id", id).select();
   if (error) return { error: error.message };
+  if (!rows?.length) return { error: "That transaction no longer exists." };
+
+  await audit(adminId, "transaction.deleted", {
+    targetId: rows[0].member_id,
+    details: await snapshot(rows[0]),
+  });
   revalidatePath("/", "layout");
   return { success: "Transaction deleted." };
+}
+
+type Row = { kind: string; amount: number | string; member_id: string | null; note: string | null; occurred_on: string };
+
+/** What the transaction looked like, so the log stays readable even after deletion. */
+async function snapshot(t: Row) {
+  let memberName: string | null = null;
+  if (t.member_id) {
+    const supabase = await createClient();
+    const { data } = await supabase.from("profiles").select("full_name").eq("id", t.member_id).single();
+    memberName = data?.full_name ?? null;
+  }
+  return {
+    kind: t.kind,
+    amount: Number(t.amount),
+    member_name: memberName,
+    note: t.note,
+    occurred_on: t.occurred_on,
+  };
 }

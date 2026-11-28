@@ -13,11 +13,14 @@ and manage accounts.
 - Admins: add contributions (who paid), record withdrawals (where it went), delete mistakes
 - Members page: add people, make/remove admins, reset passwords, deactivate (keeps history)
 - Guard rails in the database: only admins can change money; there's always at least one admin
-- Account page: anyone can change their name and password
+- Account page: anyone can change their name, email and password
+- Audit log: every money change, admin action and account change — who, what, when.
+  Everyone can read it; nobody (not even admins) can edit or delete entries
 
 ## 1. Create the Supabase project (5 min)
 1. Sign up at https://supabase.com → **New project** (free plan). Save the DB password somewhere.
 2. **SQL Editor** → paste all of `supabase/migrations/0001_init.sql` → **Run**.
+   Then do the same with `supabase/migrations/0002_audit_log.sql`.
 3. **Authentication → Sign In / Providers → Email**: turn **off** "Allow new users to sign up"
    (admins create accounts in the app). Also turn off "Confirm email".
 4. **Authentication → Users → Add user**: create **your own** account (email + password).
